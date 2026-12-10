@@ -117,4 +117,23 @@ Bài là **mô phỏng**. Với mỗi phần, nêu một hệ quả cụ thể c
 
 ## 6. Bonus (nếu làm)
 
-Chưa thực hiện phần Bonus trong lượt hoàn thành các checkpoint bắt buộc này (sẽ thực hiện sau nếu lựa chọn làm thêm MCP Apps / AG-UI trong `advanced/`).
+Đã thực hiện **Bài 1 · MCP Apps (`case-review`)** trong thư mục `advanced/mcp_apps/` (không sửa `outputs/`, `traces/`, hay các file hạ tầng bị khóa):
+
+- **Các tệp triển khai**:
+  - `advanced/mcp_apps/server.py`: MCP server `case-review` dùng `mcp.server.mcpserver.MCPServer` và `mcp.server.apps.Apps`, chỉ đọc `outputs/` và `traces/`, cung cấp:
+    - `review_case(case_id)` gắn `_meta.ui.resourceUri = "ui://case-review/review.html"`, trả cả text summary và `structuredContent` (assessment, refund, `responsible_parties`, `data_conflicts`, timeline trace, và kiểm tra từng `evidence_ref` đã có `tool_result_consumed` hay `"không liên kết"`).
+    - `flag_case(case_id, reason_code)` với `_meta.ui.visibility = ["app"]`, chặn path traversal bằng `CASE_ID_PATTERN`, kiểm tra `reason_code` theo `^[A-Z][A-Z0-9_]{2,79}$`, và ghi idempotent vào `review/flags.jsonl`.
+    - `list_cases()` và `list_flagged()` cho model.
+  - `advanced/mcp_apps/review.html`: HTML/JS tự chứa (không CDN, render thuần bằng `textContent`, kiểm tra `event.source === window.parent`), giao tiếp MCP Apps `postMessage` (`ui/initialize` → `ui/notifications/initialized` → `ui/notifications/tool-input` / `tool-result` → `tools/call` → `ui/notifications/size-changed`).
+  - `advanced/mcp_apps/host_demo.py`: Local MCP Apps Host mount `review.html` trong `<iframe sandbox="allow-scripts">` và gọi `case-review` in-process qua `mcp.Client`.
+  - `advanced/mcp_apps/test_case_review.py` & `advanced/mcp_apps/README.md`: Bộ 6 test in-process (`from mcp import Client`) và hướng dẫn chạy.
+- **Cách chạy & kiểm thử**:
+  - Test: `.\.venv\Scripts\pytest.exe advanced\mcp_apps\test_case_review.py -v` → **6 passed**.
+  - Demo Host: `.\.venv\Scripts\python.exe advanced\mcp_apps\host_demo.py --root . --port 8088` — đã duyệt 3 case (`L3A_MOCK_007`, `L3A_MOCK_040`, `L3A_MOCK_021`) và gắn cờ `L3A_MOCK_021` với `VERIFY_CONFLICT_DATE`.
+
+![MCP Apps Case Review UI](../../advanced/mcp_apps/demo-screenshot.png)
+
+- **Tóm tắt câu trả lời 3 câu hỏi thảo luận**:
+  1. *Tách server duyệt khỏi Evidence Gateway*: bảo đảm phân tách đặc quyền — UI duyệt chỉ đọc `outputs/` và `traces/`, không tiếp cận dữ liệu gốc và không thể tự tạo hay sửa `evidence_ref` trong `audit.jsonl`.
+  2. *Khi nào cần người duyệt trước khi hoàn tiền*: khi `confidence < 0.8` (`needs_investigation`), có `data_conflicts` (`L3A_MOCK_021`), số tiền hoàn lớn vượt ngưỡng rủi ro (ví dụ `> 200 BRL` như `L3A_MOCK_047`), hoặc có `evidence_ref` không liên kết trace.
+  3. *Dữ liệu cấm qua `postMessage`*: secret/API key (`.env`, `MCP_API_KEY`), prompt/chain-of-thought nội bộ, dữ liệu của case khác, và PII nhạy cảm không cần cho tác vụ duyệt.

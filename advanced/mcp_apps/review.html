@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case Review · MCP Apps</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --border: #dce3ee;
+      --text: #162033;
+      --muted: #5a677d;
+      --accent: #1d4ed8;
+      --accent-soft: #e8f0fe;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --bad-bg: #fee2e2;
+      --bad-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .container { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .title { font-size: 16px; font-weight: 700; margin: 0; }
+    .subtitle { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad-text); }
+    .banner {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #f59e0b;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .kv { background: #f9fbff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .kv-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .kv-val { font-size: 15px; font-weight: 700; margin-top: 3px; word-break: break-word; }
+    h2 { font-size: 13px; font-weight: 700; margin: 0 0 8px 0; color: var(--text); text-transform: uppercase; letter-spacing: 0.03em; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; background: #f8fafc; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+    .flag-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input[type="text"] {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--text);
+    }
+    input[type="text"] { min-width: 220px; font-family: ui-monospace, Consolas, monospace; }
+    button {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status-msg { font-size: 12px; margin-top: 8px; font-weight: 500; }
+    .empty { color: var(--muted); font-style: italic; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div id="app" class="container">
+    <div id="waiting-card" class="card">
+      <div class="title">Case Review · MCP Apps</div>
+      <div id="waiting-text" class="subtitle">Đang chờ dữ liệu từ host (ui/initialize)...</div>
+    </div>
+
+    <div id="content" class="container hidden">
+      <div class="card">
+        <div class="header">
+          <div>
+            <h1 id="case-title" class="title">-</h1>
+            <div id="case-subtitle" class="subtitle">-</div>
+          </div>
+          <div id="header-badges" class="badges"></div>
+        </div>
+      </div>
+
+      <div id="review-banner" class="banner hidden"></div>
+
+      <div class="card">
+        <h2>Tổng quan &amp; Tài chính</h2>
+        <div class="grid">
+          <div class="kv">
+            <div class="kv-label">Primary Issue</div>
+            <div id="kv-issue" class="kv-val">-</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">Case Status / Confidence</div>
+            <div id="kv-status" class="kv-val">-</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">Recommended Refund</div>
+            <div id="kv-refund" class="kv-val">-</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">Responsible Parties</div>
+            <div id="kv-parties" class="kv-val">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Chi tiết hoàn tiền &amp; Xung đột dữ liệu</h2>
+        <div id="refund-lines-box"></div>
+        <div id="conflicts-box" style="margin-top: 10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Đánh dấu kiểm tra lại (flag_case · UI-only)</h2>
+        <div class="flag-row">
+          <select id="reason-select">
+            <option value="VERIFY_CONFLICT_DATE">VERIFY_CONFLICT_DATE</option>
+            <option value="HIGH_REFUND_APPROVAL">HIGH_REFUND_APPROVAL</option>
+            <option value="LOW_CONFIDENCE_CHECK">LOW_CONFIDENCE_CHECK</option>
+            <option value="CUSTOM">Tự nhập mã...</option>
+          </select>
+          <input id="reason-input" type="text" value="VERIFY_CONFLICT_DATE" placeholder="^[A-Z][A-Z0-9_]{2,79}$">
+          <button id="flag-btn" type="button">Đánh dấu case</button>
+        </div>
+        <div id="flag-status" class="status-msg"></div>
+        <div id="flags-list" style="margin-top: 8px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Liên kết Evidence (audit &amp; tool_result_consumed)</h2>
+        <div id="evidence-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>Timeline Trace</h2>
+        <div id="timeline-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var nextId = 1;
+      var pending = Object.create(null);
+      var currentCaseId = null;
+      var currentData = null;
+
+      function postToHost(payload) {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(payload, "*");
+        }
+      }
+
+      function sendNotification(method, params) {
+        postToHost({ jsonrpc: "2.0", method: method, params: params || {} });
+      }
+
+      function sendRequest(method, params) {
+        var id = nextId++;
+        return new Promise(function (resolve, reject) {
+          pending[id] = { resolve: resolve, reject: reject };
+          postToHost({ jsonrpc: "2.0", id: id, method: method, params: params || {} });
+        });
+      }
+
+      function reportSize() {
+        var root = document.getElementById("app");
+        if (!root) return;
+        var rect = root.getBoundingClientRect();
+        sendNotification("ui/notifications/size-changed", {
+          width: Math.ceil(rect.width),
+          height: Math.ceil(document.documentElement.scrollHeight)
+        });
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function makeBadge(text, kind) {
+        return el("span", "badge" + (kind ? " " + kind : ""), text);
+      }
+
+      function renderFlags(flags) {
+        var box = document.getElementById("flags-list");
+        clearNode(box);
+        if (!flags || flags.length === 0) {
+          box.appendChild(el("div", "empty", "Chưa có cờ đánh dấu nào cho case này."));
+          return;
+        }
+        var wrap = el("div", "badges");
+        flags.forEach(function (f) {
+          var label = f.reason_code + (f.flagged_at ? " (" + f.flagged_at + ")" : "");
+          wrap.appendChild(makeBadge(label, "warn"));
+        });
+        box.appendChild(wrap);
+      }
+
+      function renderStructured(data) {
+        currentData = data;
+        currentCaseId = data.case_id;
+
+        document.getElementById("waiting-card").classList.add("hidden");
+        document.getElementById("content").classList.remove("hidden");
+
+        document.getElementById("case-title").textContent = "Case " + data.case_id;
+        var actions = Array.isArray(data.resolution_actions) ? data.resolution_actions.join(", ") : "";
+        document.getElementById("case-subtitle").textContent = "Actions: " + (actions || "None");
+
+        var assessment = data.assessment || {};
+        var fin = data.financial_resolution || {};
+        var conflicts = Array.isArray(data.data_conflicts) ? data.data_conflicts : [];
+        var unlinked = Array.isArray(data.unlinked_evidence_refs) ? data.unlinked_evidence_refs : [];
+
+        var badges = document.getElementById("header-badges");
+        clearNode(badges);
+        var statusKind = assessment.case_status === "no_action" ? "ok" : (assessment.case_status === "needs_investigation" ? "bad" : "warn");
+        badges.appendChild(makeBadge(assessment.case_status || "unknown", statusKind));
+        badges.appendChild(makeBadge("conf: " + String(assessment.confidence ?? 0), Number(assessment.confidence) >= 0.8 ? "ok" : "bad"));
+        if (unlinked.length > 0) {
+          badges.appendChild(makeBadge("Unlinked ref: " + String(unlinked.length), "bad"));
+        }
+
+        var banner = document.getElementById("review-banner");
+        var reasons = [];
+        if (Number(assessment.confidence) < 0.8) reasons.push("confidence thấp (" + assessment.confidence + ")");
+        if (conflicts.length > 0) reasons.push("có " + conflicts.length + " xung đột nguồn dữ liệu");
+        if (Number(fin.recommended_refund_brl || 0) > 200) reasons.push("tiền hoàn > 200 BRL");
+        if (unlinked.length > 0) reasons.push("có evidence chưa liên kết trace");
+        if (reasons.length > 0) {
+          banner.textContent = "Cần người kiểm tra: " + reasons.join("; ") + ".";
+          banner.classList.remove("hidden");
+        } else {
+          banner.classList.add("hidden");
+        }
+
+        document.getElementById("kv-issue").textContent = assessment.primary_issue || "-";
+        document.getElementById("kv-status").textContent = String(assessment.case_status || "-") + " (" + String(assessment.confidence ?? "-") + ")";
+        document.getElementById("kv-refund").textContent = Number(fin.recommended_refund_brl || 0).toFixed(2) + " " + (fin.currency || "BRL");
+
+        var parties = Array.isArray(data.responsible_parties) ? data.responsible_parties : [];
+        document.getElementById("kv-parties").textContent = parties.length
+          ? parties.map(function (p) { return p.party_type + (p.party_id ? ":" + p.party_id : ""); }).join(", ")
+          : "-";
+
+        // Refund lines
+        var rlBox = document.getElementById("refund-lines-box");
+        clearNode(rlBox);
+        var rlines = Array.isArray(fin.refund_lines) ? fin.refund_lines : [];
+        if (rlines.length === 0) {
+          rlBox.appendChild(el("div", "empty", "Không có dòng hoàn tiền (0.00 BRL)."));
+        } else {
+          var rTable = el("table");
+          var rHead = el("tr");
+          ["Reason code", "Amount (BRL)", "Entity ID"].forEach(function (h) { rHead.appendChild(el("th", null, h)); });
+          rTable.appendChild(el("thead")).appendChild(rHead);
+          var rBody = el("tbody");
+          rlines.forEach(function (line) {
+            var tr = el("tr");
+            tr.appendChild(el("td", null, line.reason_code));
+            tr.appendChild(el("td", null, Number(line.amount_brl || 0).toFixed(2)));
+            var tdEnt = el("td");
+            tdEnt.appendChild(el("code", null, line.entity_id || "-"));
+            tr.appendChild(tdEnt);
+            rBody.appendChild(tr);
+          });
+          rTable.appendChild(rBody);
+          rlBox.appendChild(rTable);
+        }
+
+        // Data conflicts
+        var cBox = document.getElementById("conflicts-box");
+        clearNode(cBox);
+        if (conflicts.length === 0) {
+          cBox.appendChild(el("div", "empty", "Không có xung đột dữ liệu giữa các nguồn."));
+        } else {
+          var cTable = el("table");
+          var cHead = el("tr");
+          ["Field", "Sources", "Selected", "Resolution code"].forEach(function (h) { cHead.appendChild(el("th", null, h)); });
+          cTable.appendChild(el("thead")).appendChild(cHead);
+          var cBody = el("tbody");
+          conflicts.forEach(function (c) {
+            var tr = el("tr");
+            tr.appendChild(el("td", null, c.field));
+            tr.appendChild(el("td", null, Array.isArray(c.sources) ? c.sources.join(" vs ") : "-"));
+            tr.appendChild(el("td", null, c.selected_source || "-"));
+            tr.appendChild(el("td", null, c.resolution_code));
+            cBody.appendChild(tr);
+          });
+          cTable.appendChild(cBody);
+          cBox.appendChild(cTable);
+        }
+
+        // Evidence links
+        var eBox = document.getElementById("evidence-box");
+        clearNode(eBox);
+        var links = Array.isArray(data.evidence_links) ? data.evidence_links : [];
+        if (links.length === 0) {
+          eBox.appendChild(el("div", "empty", "Không có evidence_ref nào được trích dẫn."));
+        } else {
+          var eTable = el("table");
+          var eHead = el("tr");
+          ["Evidence Ref", "Trạng thái liên kết", "Agent đã tiêu thụ"].forEach(function (h) { eHead.appendChild(el("th", null, h)); });
+          eTable.appendChild(el("thead")).appendChild(eHead);
+          var eBody = el("tbody");
+          links.forEach(function (item) {
+            var tr = el("tr");
+            var tdRef = el("td");
+            tdRef.appendChild(el("code", null, item.evidence_ref));
+            tr.appendChild(tdRef);
+            var tdSt = el("td");
+            tdSt.appendChild(makeBadge(item.linked ? "đã liên kết" : "không liên kết", item.linked ? "ok" : "bad"));
+            tr.appendChild(tdSt);
+            var actors = Array.isArray(item.consumed_by) && item.consumed_by.length ? item.consumed_by.join(", ") : "không liên kết";
+            tr.appendChild(el("td", null, actors));
+            eBody.appendChild(tr);
+          });
+          eTable.appendChild(eBody);
+          eBox.appendChild(eTable);
+        }
+
+        // Timeline
+        var tBox = document.getElementById("timeline-box");
+        clearNode(tBox);
+        var timeline = Array.isArray(data.timeline) ? data.timeline : [];
+        if (timeline.length === 0) {
+          tBox.appendChild(el("div", "empty", "Không có sự kiện trace."));
+        } else {
+          var tTable = el("table");
+          var tHead = el("tr");
+          ["Thời gian", "Actor", "Event", "Tool / Target", "Decision Code"].forEach(function (h) { tHead.appendChild(el("th", null, h)); });
+          tTable.appendChild(el("thead")).appendChild(tHead);
+          var tBody = el("tbody");
+          timeline.forEach(function (ev) {
+            var tr = el("tr");
+            tr.appendChild(el("td", null, ev.occurred_at || "-"));
+            tr.appendChild(el("td", null, ev.actor || "-"));
+            tr.appendChild(el("td", null, ev.event_type || "-"));
+            tr.appendChild(el("td", null, ev.tool_name || ev.target || "-"));
+            tr.appendChild(el("td", null, ev.decision_code || "-"));
+            tBody.appendChild(tr);
+          });
+          tTable.appendChild(tBody);
+          tBox.appendChild(tTable);
+        }
+
+        renderFlags(data.flags || []);
+        reportSize();
+      }
+
+      document.getElementById("reason-select").addEventListener("change", function (e) {
+        var val = e.target.value;
+        var input = document.getElementById("reason-input");
+        if (val !== "CUSTOM") {
+          input.value = val;
+        } else {
+          input.value = "";
+          input.focus();
+        }
+      });
+
+      document.getElementById("flag-btn").addEventListener("click", function () {
+        if (!currentCaseId) return;
+        var reason = document.getElementById("reason-input").value.trim();
+        var status = document.getElementById("flag-status");
+        if (!/^[A-Z][A-Z0-9_]{2,79}$/.test(reason)) {
+          status.textContent = "Mã reason_code không hợp lệ (cần dạng ^[A-Z][A-Z0-9_]{2,79}$).";
+          return;
+        }
+        var btn = document.getElementById("flag-btn");
+        btn.disabled = true;
+        status.textContent = "Đang gửi flag_case...";
+        sendRequest("tools/call", {
+          name: "flag_case",
+          arguments: { case_id: currentCaseId, reason_code: reason }
+        }).then(function (result) {
+          btn.disabled = false;
+          if (result && result.isError) {
+            var errText = (result.content && result.content[0] && result.content[0].text) || "Lỗi khi gọi flag_case";
+            status.textContent = "Lỗi: " + errText;
+            return;
+          }
+          var sc = (result && result.structuredContent) || {};
+          if (sc.already_flagged) {
+            status.textContent = "Case đã được đánh dấu trước đó với mã " + reason + " (idempotent).";
+          } else {
+            status.textContent = "Đã đánh dấu case " + currentCaseId + " với mã " + reason + ".";
+          }
+          if (Array.isArray(sc.flags)) {
+            renderFlags(sc.flags);
+          }
+          reportSize();
+        }).catch(function (err) {
+          btn.disabled = false;
+          status.textContent = "Lỗi kết nối host: " + String(err);
+        });
+      });
+
+      window.addEventListener("message", function (event) {
+        if (event.source !== window.parent) return;
+        var msg = event.data;
+        if (!msg || typeof msg !== "object" || msg.jsonrpc !== "2.0") return;
+
+        if (Object.prototype.hasOwnProperty.call(msg, "id") && pending[msg.id]) {
+          var handler = pending[msg.id];
+          delete pending[msg.id];
+          if (msg.error) {
+            handler.reject(msg.error.message || JSON.stringify(msg.error));
+          } else {
+            handler.resolve(msg.result);
+          }
+          return;
+        }
+
+        if (msg.method === "ui/notifications/tool-input") {
+          var args = (msg.params && msg.params.arguments) || {};
+          if (args.case_id) {
+            document.getElementById("waiting-text").textContent = "Đang tải case " + args.case_id + "...";
+          }
+          return;
+        }
+
+        if (msg.method === "ui/notifications/tool-result") {
+          var res = msg.params || {};
+          if (res.structuredContent) {
+            try {
+              renderStructured(res.structuredContent);
+            } catch (err) {
+              document.getElementById("waiting-text").textContent = "Render error: " + String(err);
+            }
+          }
+        }
+      });
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(function () { reportSize(); }).observe(document.body);
+      }
+
+      sendRequest("ui/initialize", {
+        protocolVersion: "2026-01-26",
+        appInfo: { name: "case-review-ui", version: "1.0.0" },
+        appCapabilities: {}
+      }).then(function () {
+        document.getElementById("waiting-text").textContent = "Đã kết nối host, đang chờ tool-result...";
+        sendNotification("ui/notifications/initialized", {});
+      }).catch(function (err) {
+        document.getElementById("waiting-text").textContent = "Không thể khởi tạo MCP App: " + String(err);
+      });
+    })();
+  </script>
+</body>
+</html>
