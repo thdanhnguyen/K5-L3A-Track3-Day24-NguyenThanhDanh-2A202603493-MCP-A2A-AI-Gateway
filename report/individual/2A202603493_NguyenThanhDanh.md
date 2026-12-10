@@ -111,7 +111,7 @@ Bài là **mô phỏng**. Với mỗi phần, nêu một hệ quả cụ thể c
 
 ## 5. Ghi nhận hỗ trợ
 
-- **Công cụ AI đã dùng**: Trợ lý AI Antigravity hỗ trợ đọc hiểu yêu cầu tài liệu, thiết kế và viết khung hàm `solve_case()` trong `src/student_agent/workflow.py`, chạy kiểm thử tự động các mốc thí nghiệm (`day24 run`, `day24 simulate`, `day24 verify`), và biên tập `ARCHITECTURE.md` cùng bản nháp báo cáo; toàn bộ logic nghiệp vụ và số liệu đo trong báo cáo đã được kiểm tra trực tiếp qua output chạy thực tế và file `results/runs.csv`.
+- **Công cụ AI đã dùng**: Trợ lý AI Antigravity hỗ trợ đọc hiểu yêu cầu tài liệu, thiết kế, gợi ý viết khung hàm `solve_case()` trong `src/student_agent/workflow.py`, hỗ trợ chạy kiểm thử tự động các mốc thí nghiệm (`day24 run`, `day24 simulate`, `day24 verify`), và thiết kế `ARCHITECTURE.md`, toàn bộ logic nghiệp vụ và số liệu đo trong báo cáo đã được kiểm tra trực tiếp qua output chạy thực tế và file `results/runs.csv`.
 - **Tài liệu đã đọc**: `README.md`, `CHECKPOINTS.md`, `RUBRIC.md`, `RULES.md`, `SUBMISSION.md`, `docs/GUIDE.md`, `docs/mock-server.md`, `docs/resilience.md`, `contracts/schemas/l3a-output-v2.schema.json`, `contracts/schemas/trace-event-v1.schema.json`.
 - **Trao đổi**: Làm việc độc lập theo hướng dẫn và tài liệu chính thức của khoá học.
 
